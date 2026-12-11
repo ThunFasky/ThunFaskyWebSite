@@ -451,6 +451,22 @@
             text-shadow: 0 2px 8px rgba(0,0,0,0.3);
         }
         .font-digital { font-family: var(--font-score); letter-spacing: 1px; font-weight: normal; }
+        /* 誕生日当日の紙吹雪（js/birthday-confetti.js が作る）。ウィンドウより上と左右にはみ出して重ね、
+           低い解像度の絵をぼかさずに拡大する。上下の端はなじむように薄くする */
+        .bd-confetti {
+            position: absolute;
+            left: -20px; top: -96px;
+            width: calc(100% + 40px); height: calc(100% + 136px);
+            pointer-events: none;
+            z-index: 7;
+            image-rendering: pixelated;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px, #000 calc(100% - 34px), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 56px, #000 calc(100% - 34px), transparent 100%);
+        }
+        @media (max-width: 600px) { .bd-confetti { left: -10px; width: calc(100% + 20px); } }
+        .window.collapsed .bd-confetti { display: none; }
+        /* 年齢と残り時間の文字は紙吹雪より手前に出して読みやすくする */
+        .birthday-window .countdown-info { position: relative; z-index: 8; }
 
         /* ===== 音楽プレイヤー ThunDecky（600×600 の画面を幅に合わせて縮める） ===== */
         .thundecky-window { max-width: 640px; }
@@ -1714,6 +1730,8 @@
         })();
     </script>
     <script src="js/thundecky.js" defer></script>
+    <!-- 誕生日（12/12）当日だけ、誕生日カウントダウンのまわりに紙吹雪を降らせる。?birthday で確認できる -->
+    <script src="js/birthday-confetti.js" defer></script>
 </body>
 </html>
 
