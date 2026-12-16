@@ -999,8 +999,8 @@
         playlist = tracks || [];
         loaded = true;
         const status = document.getElementById('thundecky-status');
-        if (!playlist.length && status) {
-            status.textContent = tracks === null ? '楽曲の読み込みに失敗しました' : '楽曲準備中';
+        if (tracks === null && status) {
+            status.textContent = '楽曲の読み込みに失敗しました';
             status.hidden = false;
         }
         currentIndex = 0;

@@ -538,11 +538,11 @@
 
         /* ===== 音楽プレイヤー ThunDecky（600×600 の画面を幅に合わせて縮める） ===== */
         .thundecky-window { max-width: 640px; }
-        .thundecky-window .window-body { padding: 12px; }
+        .thundecky-window .window-body { padding: 0; }
         .thundecky { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
         .thundecky[hidden] { display: none; }
-        #thundecky-status { margin: 8px; text-align: center; font-family: var(--font-pixel); }
-        .thundecky:focus-visible { outline: 2px solid #f7c904; outline-offset: 3px; }
+        #thundecky-status { position: absolute; z-index: 1; inset: 8px 27% auto 8px; margin: 0; padding: 5px 6px; text-align: center; font-family: var(--font-pixel); font-size: 0.85rem; color: #fff; background: #121624; pointer-events: none; }
+        .thundecky:focus-visible { outline: 2px solid #f7c904; outline-offset: -3px; }
 
         /* ===== 横スクロールのメディア一覧 ===== */
         .media-grid {
