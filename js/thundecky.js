@@ -219,9 +219,10 @@
     async function loadPlaylist() {
         const fromJson = await fetchJson('music/tracks.json');
         if (Array.isArray(fromJson)) {
-            return fromJson.map(t => typeof t === 'string' ? { src: 'music/' + t } : t)
-                .filter(t => t && t.src)
+            const tracks = fromJson.map(t => typeof t === 'string' && t ? { src: 'music/' + t } : t)
+                .filter(t => t && typeof t.src === 'string' && t.src)
                 .map(t => ({ src: t.src, title: t.title || titleFromPath(t.src), art: t.art || null }));
+            return fromJson.length && !tracks.length ? null : tracks;
         }
         // tracks.json が無いときは、リポジトリの music/ フォルダの中身をそのまま並べる
         let list = null;
@@ -233,7 +234,7 @@
                 try { sessionStorage.setItem('thundecky.repoList', JSON.stringify(list)); } catch (e) { /* 保存できなくても動く */ }
             }
         }
-        if (!Array.isArray(list)) return [];
+        if (!Array.isArray(list)) return null;
         return list.sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }))
             .map(p => ({ src: p.split('/').map(encodeURIComponent).join('/'), title: titleFromPath(p), art: null }));
     }
@@ -940,7 +941,7 @@
     // ===== ループ（画面外・最小化中・タブ非表示のときは描かない） =====
     let visible = true, rafId = 0, lastT = 0;
     const win = canvas.closest('.window');
-    function isShown() { return visible && !(win && win.classList.contains('collapsed')) && !document.hidden; }
+    function isShown() { return !canvas.hidden && visible && !(win && win.classList.contains('collapsed')) && !document.hidden; }
     function frame(t) {
         rafId = 0;
         const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
@@ -992,8 +993,16 @@
         document.fonts ? document.fonts.load(`22px ${FONT_UI}`).catch(() => {}) : null
     ]).then(async () => {
         makePlaceholder();
-        playlist = await loadPlaylist();
+        canvas.setAttribute('aria-busy', 'true');
+        const tracks = await loadPlaylist().catch(() => null);
+        canvas.removeAttribute('aria-busy');
+        playlist = tracks || [];
         loaded = true;
+        const status = document.getElementById('thundecky-status');
+        if (!playlist.length && status) {
+            status.textContent = tracks === null ? '楽曲の読み込みに失敗しました' : '楽曲準備中';
+            status.hidden = false;
+        }
         currentIndex = 0;
         if (document.fonts) document.fonts.load(`22px ${FONT_TITLE}`, playlist.map(t => t.title).join('')).catch(() => {});
         kick();

@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ThunFasky.com</title>
+    <meta name="description" content="ゲームを作って、絵を描いて、曲も作ります。">
+    <meta property="og:title" content="ThunFasky.com">
+    <meta property="og:description" content="ゲームを作って、絵を描いて、曲も作ります。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://thunfasky.com/">
     <!-- タブのアイコン（誕生日カウントダウンと同じ絵）。favicon.ico は 16・32・48px 入り、192px はスマホや検索結果用 -->
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
@@ -415,8 +420,63 @@
             .container > section:first-child .btn-link { min-width: 126px; justify-content: center; }
         }
 
+        /* トップの案内：観測図と同じ番号で各セクションに移動 */
+        .section-index {
+            container-type: inline-size;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .section-index a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 52px;
+            padding: 8px 12px;
+            border: 1px solid var(--orange-soft);
+            background: #0b0b11;
+            font: 1.125rem/1.35 var(--font-pixel);
+            overflow-wrap: anywhere;
+            text-decoration: none;
+        }
+        .section-index .index-num { flex: none; font: 0.7rem/1 var(--font-score); color: var(--orange); }
+        .section-index .index-arrow { margin-left: auto; font: 1rem/1 var(--font-body); }
+        .section-index a:first-child { background: var(--orange); color: #0b0b11; }
+        .section-index a:first-child .index-num { color: inherit; }
+        .section-index a:hover { border-color: var(--white); }
+        .section-index a:focus-visible, .section-index + .link-container a:focus-visible {
+            outline: 2px solid var(--white);
+            outline-offset: 2px;
+        }
+        .section-index + .link-container { gap: 4px; }
+        .section-index + .link-container > .btn-link {
+            min-height: 44px; min-width: 0;
+            padding: 6px 8px;
+            border: 0; background: none; box-shadow: none; clip-path: none;
+            font-size: 0.8rem;
+            color: var(--w70);
+        }
+        .section-index + .link-container > .btn-link:is(:hover, :focus-visible) { color: var(--white); text-decoration: underline; }
+        @supports not (container-type: inline-size) {
+            .section-index { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+        }
+        @container (max-width: 51rem) {
+            .section-index a { min-height: 48px; padding: 8px; gap: 8px; font-size: 1rem; }
+            .section-index .index-num { font-size: 0.625rem; }
+        }
+        @container (max-width: 45rem) {
+            .section-index a { grid-column: span 2; }
+        }
+        @container (max-width: 22rem) {
+            .section-index a { gap: 5px; padding-inline: 6px; }
+            .section-index .index-arrow { display: none; }
+        }
+        @container (max-width: 17.5rem) {
+            .section-index a { grid-column: 1 / -1; }
+        }
+
         /* ===== 誕生日カウントダウン ===== */
-        .birthday-window { margin-top: 28px; }
+        .birthday-window { margin-top: 10px; }
         .birthday-flex {
             display: flex;
             justify-content: space-between;
@@ -467,11 +527,21 @@
         .window.collapsed .bd-confetti { display: none; }
         /* 年齢と残り時間の文字は紙吹雪より手前に出して読みやすくする */
         .birthday-window .countdown-info { position: relative; z-index: 8; }
+        /* 文字拡大時は文字を縮めず、必要ならカウント全体を次の段へ */
+        @media (max-width: 640px) {
+            .birthday-flex { gap: 8px; }
+            .birthday-art { width: 22vw; height: 22vw; }
+            .birthday-window .countdown-info { min-width: 0; flex-basis: max-content; text-wrap: balance; }
+            .birthday-window .current-age { font-size: 0.875rem; }
+            .birthday-window #timer { font-size: clamp(1rem, 4.65vw, 1.9rem); letter-spacing: 0; }
+        }
 
         /* ===== 音楽プレイヤー ThunDecky（600×600 の画面を幅に合わせて縮める） ===== */
         .thundecky-window { max-width: 640px; }
         .thundecky-window .window-body { padding: 12px; }
         .thundecky { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
+        .thundecky[hidden] { display: none; }
+        #thundecky-status { margin: 8px; text-align: center; font-family: var(--font-pixel); }
         .thundecky:focus-visible { outline: 2px solid #f7c904; outline-offset: 3px; }
 
         /* ===== 横スクロールのメディア一覧 ===== */
@@ -518,6 +588,15 @@
             font-weight: bold;
         }
         .media-item .credits { overflow-wrap: anywhere; }
+        @media (min-width: 761px) {
+            #video-grid.single-video > .media-item { flex-basis: min(100%, 680px); }
+            #video-grid.single-video .window-body > video {
+                width: 100%; height: auto; aspect-ratio: auto 16 / 9; object-fit: contain;
+            }
+        }
+        #apps-grid img:focus-visible, .collage-item img:focus-visible {
+            outline: 3px solid var(--orange); outline-offset: -3px;
+        }
         /* アプリのダウンロードボタン（Play と同じ見た目）。GitHub の最新リリースのページを新しいタブで開く */
         .media-item .app-download { width: fit-content; margin-top: 14px; }
 
@@ -1052,10 +1131,16 @@
         <!-- ===== このサイトについて ===== -->
         <section>
             <div class="sec-head">
-                <span class="sec-eyebrow">// ABOUT</span><br>
-                <h2>このサイトについて</h2>
+                <span class="sec-eyebrow">01 / ABOUT</span>
+                <h2>ThunFasky</h2>
             </div>
-            <p>ThunFaskyのサイトです。何かしらをまとめていきます。</p>
+            <p>ゲームを作って、絵を描いて、曲も作ります。</p>
+            <nav class="section-index" aria-label="ページ内メニュー">
+                <a href="#memarkrn"><span class="index-num">02</span> MEMARKRN <span class="index-arrow" aria-hidden="true">↓</span></a>
+                <a href="#works"><span class="index-num">03</span> 制作物 <span class="index-arrow" aria-hidden="true">↓</span></a>
+                <a href="#activity"><span class="index-num">04</span> 活動記録 <span class="index-arrow" aria-hidden="true">↓</span></a>
+                <a href="#pc-build"><span class="index-num">05</span> PC組立依頼 <span class="index-arrow" aria-hidden="true">↓</span></a>
+            </nav>
             <div class="link-container">
                 <a href="https://x.com/ThunFasky" class="btn-link" target="_blank"><i class="fab fa-twitter"></i> X (Twitter)</a>
                 <a href="https://steamcommunity.com/id/ThunFasky/" class="btn-link" target="_blank"><i class="fab fa-steam"></i> Steam</a>
@@ -1082,9 +1167,9 @@
         </section>
 
         <!-- ===== MEMARKRN ===== -->
-        <section id="memarkrn">
+        <section id="memarkrn" tabindex="-1">
             <div class="sec-head">
-                <span class="sec-eyebrow">// GAME</span><br>
+                <span class="sec-eyebrow">02 / GAME</span><br>
                 <h2>MEMARKRN</h2>
             </div>
             <div class="window game-window">
@@ -1101,6 +1186,7 @@
                                 <div><dt>GENRE</dt><dd>2D ACTION</dd></div>
                                 <div><dt>ENGINE</dt><dd>Unity</dd></div>
                                 <div><dt>BUILD</dt><dd>WebGL</dd></div>
+                                <div id="memarkrn-version-row" hidden><dt>VERSION</dt><dd id="memarkrn-version"></dd></div>
                                 <div id="memarkrn-last-row" hidden><dt>LAST UPDATE</dt><dd id="memarkrn-last"></dd></div>
                             </dl>
                         </div>
@@ -1119,9 +1205,9 @@
         </section>
 
         <!-- ===== 制作物 ===== -->
-        <section>
+        <section id="works" tabindex="-1">
             <div class="sec-head">
-                <span class="sec-eyebrow">// WORKS</span><br>
+                <span class="sec-eyebrow">03 / WORKS</span><br>
                 <h2>制作物</h2>
             </div>
 
@@ -1134,8 +1220,8 @@
                         </span>
                     </div>
                     <div class="window-body">
-                        <img src="images/ThunDuckyApp.png" alt="ThunDucky" onclick="openModal(this.src, 'ThunDucky')">
-                        <div class="caption"><strong class="font-digital">ThunDucky</strong><br>MP4をMP3等の音声形式ファイルに変換</div>
+                        <img src="images/ThunDuckyApp.png" alt="ThunDucky" onclick="openModal(this.src, 'ThunDucky', null, this)">
+                        <div class="caption"><strong class="font-digital">ThunDucky</strong><br>MP4動画をMP3などの音声ファイルに変換。</div>
                     </div>
                 </div>
                 <div class="window media-item">
@@ -1145,9 +1231,9 @@
                         </span>
                     </div>
                     <div class="window-body">
-                        <img src="images/SoyokazeMemoApp.png" alt="SoyokazeMemo" onclick="openModal(this.src, 'SoyokazeMemo')">
-                        <div class="caption"><strong class="font-digital">SoyokazeMemo</strong><br>一時的な手書きメモ　コピペなどするときに</div>
-                        <a href="https://github.com/ThunFasky/SoyokazeMemo/releases/latest" class="btn-link btn-primary app-download" target="_blank" rel="noopener noreferrer">Download</a>
+                        <img src="images/SoyokazeMemoApp.png" alt="SoyokazeMemo" onclick="openModal(this.src, 'SoyokazeMemo', null, this)">
+                        <div class="caption"><strong class="font-digital">SoyokazeMemo</strong><br>コピー＆ペーストの合間に使える手書きメモ。</div>
+                        <a href="https://github.com/ThunFasky/SoyokazeMemo/releases/latest" class="btn-link btn-primary app-download" target="_blank" rel="noopener noreferrer">ダウンロード（GitHub）</a>
                     </div>
                 </div>
             </div>
@@ -1174,6 +1260,7 @@
                     </span>
                 </div>
                 <div class="window-body">
+                    <p id="thundecky-status" role="status" hidden></p>
                     <canvas id="thundecky" class="thundecky" width="600" height="600" tabindex="0" role="application" aria-label="音楽プレイヤー ThunDecky。スペースで再生と一時停止、上下キーで曲送り、左右キーで音量"></canvas>
                 </div>
             </div>
@@ -1212,9 +1299,9 @@
         </section>
 
         <!-- ===== アクティビティギャラリー ===== -->
-        <section>
+        <section id="activity" tabindex="-1">
             <div class="sec-head">
-                <span class="sec-eyebrow">// ACTIVITY GALLERY</span><br>
+                <span class="sec-eyebrow">04 / ACTIVITY</span><br>
                 <h2>アクティビティギャラリー</h2>
             </div>
             <div class="window">
@@ -1231,9 +1318,9 @@
         </section>
 
         <!-- ===== 自作PC組み立て依頼 ===== -->
-        <section id="pc-build">
+        <section id="pc-build" tabindex="-1">
             <div class="sec-head">
-                <span class="sec-eyebrow">// PC BUILD REQUEST</span><br>
+                <span class="sec-eyebrow">05 / PC BUILD</span><br>
                 <h2>自作PC組み立て依頼</h2>
             </div>
             <div class="window">
@@ -1252,11 +1339,12 @@
     </div>
 
     
-    <div id="imageModal" class="modal" onclick="closeModal()">
+    <div id="imageModal" class="modal" role="dialog" aria-modal="true" aria-label="画像の拡大表示" aria-describedby="modalCaption" onclick="closeModal()">
         <div class="window modal-window" onclick="event.stopPropagation()">
             <div class="window-bar">
                 <span class="win-title">image_viewer</span>
                 <span class="win-controls">
+                    <button class="win-btn" id="image-close" type="button" aria-label="閉じる" onclick="closeModal()">×</button>
                 </span>
             </div>
             <div class="window-body">
@@ -1320,15 +1408,38 @@
             return src;
         }
 
-        async function fetchMicroCMSImages() {
+        async function* fetchMicroCMSImages() {
             const url = `https://${MICROCMS.serviceDomain}.microcms.io/api/v1/${MICROCMS.endpoint}?limit=100`;
-            const res = await fetch(url, { headers: { 'X-MICROCMS-API-KEY': MICROCMS.apiKey } });
-            if (!res.ok) throw new Error(`通信エラー: ${res.status}`);
-            const data = await res.json();
+            const seen = new Set();
+            let offset = 0;
+            let total;
+            do {
+                const res = await fetch(offset ? url + '&offset=' + offset : url, { headers: { 'X-MICROCMS-API-KEY': MICROCMS.apiKey } });
+                if (!res.ok) throw new Error(`通信エラー: ${res.status}`);
+                const data = await res.json();
+                const rows = data.contents;
+                if (!Array.isArray(rows) || rows.length > 100 || (data.offset != null && data.offset !== offset)) {
+                    throw new Error('画像一覧の応答が不正です');
+                }
+                // 先頭の総数を上限とし、追加・並び替え中も同じ画像を二度出さない。
+                if (offset === 0) total = Number.isSafeInteger(data.totalCount) ? data.totalCount : rows.length;
+                const fresh = rows.filter(item => {
+                    if (!item) return false;
+                    const id = item.id || (item.image || item.gazou || item.img)?.url;
+                    if (!id || seen.has(id)) return false;
+                    seen.add(id);
+                    return true;
+                });
+                if (!fresh.length && offset < total) throw new Error('画像一覧の続きが取得できません');
+                yield splitImages(fresh);
+                offset += rows.length;
+            } while (offset < total);
+        }
 
+        function splitImages(items) {
             const illust = [];
             const gallery = [];
-            (data.contents || []).forEach(item => {
+            items.forEach(item => {
                 const caption = item.title || item.name || '';
                 const imageObj = item.image || item.gazou || item.img;
                 if (!imageObj || !imageObj.url) return;
@@ -1350,31 +1461,28 @@
             return { illust, gallery };
         }
 
-        function buildGrid(gridId, moreId, images, fixedAlt) {
+        function appendGrid(gridId, moreId, images, fixedAlt) {
             const grid = document.getElementById(gridId);
             const moreBtn = document.getElementById(moreId);
-            if (!grid) return;
-            grid.innerHTML = '';
+            if (!grid || !images.length) return;
+            grid.querySelector('.empty-data')?.remove();
             grid.style.display = '';
-            if (images.length === 0) {
-                grid.style.display = 'block';
-                grid.innerHTML = '<div class="empty-data">NO DATA</div>';
-                if (moreBtn) moreBtn.classList.add('hidden-item');
-                return;
-            }
+            const start = grid.childElementCount;
+            const expanded = grid.dataset.expanded === 'true';
             images.forEach((img, i) => {
                 const isTp = (img.transparent != null) ? img.transparent : isTransparentCandidate(img.src);
                 const fig = document.createElement('div');
-                fig.className = 'collage-item' + (i >= INITIAL_SHOW ? ' hidden-item' : '');
+                fig.className = 'collage-item' + (!expanded && start + i >= INITIAL_SHOW ? ' hidden-item' : '');
                 const el = document.createElement('img');
                 el.src = thumbUrl(img.src);
                 el.alt = fixedAlt || img.caption || '';
                 el.loading = 'lazy';
-                el.onclick = () => openModal(img.src, img.caption || '', isTp);
+                el.onclick = () => openModal(img.src, img.caption || '', isTp, el);
+                enableImageKeys(el);
                 fig.appendChild(el);
                 grid.appendChild(fig);
             });
-            if (moreBtn && images.length > INITIAL_SHOW) moreBtn.classList.remove('hidden-item');
+            if (moreBtn && !expanded && grid.childElementCount > INITIAL_SHOW) moreBtn.classList.remove('hidden-item');
         }
 
         function showGridMessage(gridId, msg) {
@@ -1387,26 +1495,37 @@
         async function initGrids() {
             showGridMessage('illust-grid', 'LOADING...');
             showGridMessage('gallery-grid', 'LOADING...');
-            let illust = [...ILLUST_IMAGES];
-            let gallery = [...GALLERY_IMAGES];
-
+            function appendPage(illust, gallery) {
+                appendGrid('illust-grid', 'illust-more', illust);
+                appendGrid('gallery-grid', 'gallery-more', gallery, GALLERY_ALT);
+            }
+            appendPage(ILLUST_IMAGES, GALLERY_IMAGES);
+            let failed = false;
             try {
-                const cms = await fetchMicroCMSImages();
-                illust = illust.concat(cms.illust);
-                gallery = gallery.concat(cms.gallery);
-                buildGrid('illust-grid', 'illust-more', illust);
-                buildGrid('gallery-grid', 'gallery-more', gallery, GALLERY_ALT);
-            } catch (error) {
-                console.error(error);
-                if (illust.length > 0) buildGrid('illust-grid', 'illust-more', illust);
-                else showGridMessage('illust-grid', `読み込みエラー: ${error.message}`);
-                if (gallery.length > 0) buildGrid('gallery-grid', 'gallery-more', gallery, GALLERY_ALT);
-                else showGridMessage('gallery-grid', '読み込みエラー');
+                for await (const page of fetchMicroCMSImages()) {
+                    appendPage(page.illust, page.gallery);
+                }
+            } catch {
+                failed = true;
+            }
+
+            for (const id of ['illust-grid', 'gallery-grid']) {
+                const grid = document.getElementById(id);
+                if (!grid) continue;
+                if (!grid.querySelector('.collage-item')) {
+                    showGridMessage(id, failed ? '読み込みエラー' : 'NO DATA');
+                } else if (failed) {
+                    const note = document.createElement('p');
+                    note.setAttribute('role', 'status');
+                    note.textContent = '一部の画像を読み込めませんでした。';
+                    grid.after(note);
+                }
             }
         }
         function loadMore(kind) {
             const gridId = kind === 'illust' ? 'illust-grid' : 'gallery-grid';
             const moreId = kind === 'illust' ? 'illust-more' : 'gallery-more';
+            document.getElementById(gridId).dataset.expanded = 'true';
             document.querySelectorAll('#' + gridId + ' .hidden-item').forEach(el => el.classList.remove('hidden-item'));
             document.getElementById(moreId).classList.add('hidden-item');
         }
@@ -1478,6 +1597,12 @@
         }
         const devLog = renderDevLog('memarkrn-log', MEMARKRN_LOG);
         document.getElementById('memarkrn-log-count').textContent = `${devLog.length}件`;
+        // 展示・予告ではなく、実施済みのリリース記録だけを参照する。
+        const release = devLog.find(e => e.date <= todayYmd() && /^v\d+(?:\.\d+)+をリリース$/.test(e.text));
+        if (release) {
+            document.getElementById('memarkrn-version').textContent = release.text.split('を')[0];
+            document.getElementById('memarkrn-version-row').hidden = false;
+        }
         // LAST UPDATE は「今日まで」の記録の中で一番新しい日付（未来の予定は含めない）
         const lastDone = devLog.find(e => e.date <= todayYmd());
         if (lastDone) {
@@ -1490,7 +1615,24 @@
         const modalImg = document.getElementById('modalImg');
         const modalCaption = document.getElementById('modalCaption');
 
-        function openModal(src, caption, isTransparent) {
+        const imageClose = document.getElementById('image-close');
+        let imageTrigger, hideImageTimer;
+        function enableImageKeys(img) {
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-haspopup', 'dialog');
+            img.setAttribute('aria-label', (img.alt || '画像') + 'を拡大');
+            img.addEventListener('keydown', e => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                if (!e.repeat) img.click();
+            });
+        }
+        document.querySelectorAll('#apps-grid img').forEach(enableImageKeys);
+
+        function openModal(src, caption, isTransparent, trigger) {
+            clearTimeout(hideImageTimer);
+            imageTrigger = trigger;
             modalImg.src = src;
             modalImg.classList.toggle('no-frame', isTransparent != null ? isTransparent : isTransparentCandidate(src));
             modalCaption.textContent = caption || '';
@@ -1498,15 +1640,26 @@
         }
         function showModal() {
             modal.style.display = 'flex';
-            requestAnimationFrame(() => modal.classList.add('show'));
+            imageClose.focus({ preventScroll: true });
+            requestAnimationFrame(() => { if (imageTrigger) modal.classList.add('show'); });
             document.body.style.overflow = 'hidden';
         }
         function closeModal() {
+            if (!imageTrigger) return;
             modal.classList.remove('show');
             document.body.style.overflow = '';
-            setTimeout(() => { modal.style.display = 'none'; }, 300);
+            imageTrigger.focus({ preventScroll: true });
+            imageTrigger = null;
+            hideImageTimer = setTimeout(() => {
+                modal.style.display = 'none';
+                modalCaption.textContent = '';
+            }, 300);
         }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+        document.addEventListener('keydown', e => {
+            if (!imageTrigger) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'Tab') { e.preventDefault(); imageClose.focus(); }
+        });
 
         /* --- 画像の保存よけ（右クリック・ドラッグ・コピー） ---
            画像と、ThunDecky のジャケットを描く canvas では、右クリックメニュー（保存・コピー）を出さず、ドラッグでも持ち出せない。
@@ -1548,6 +1701,9 @@
         
         const videoElement = document.getElementById('myVideo');
         if (videoElement) videoElement.volume = 0.2;
+        // 最小化で一時的に残り1件になっても、複数動画の列幅はそのまま。
+        const videoGrid = document.getElementById('video-grid');
+        if (videoGrid?.childElementCount === 1) videoGrid.classList.add('single-video');
 
         
         /* --- ウィンドウの最小化（画像ビューアのモーダル以外） --- */
