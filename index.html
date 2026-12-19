@@ -1716,7 +1716,7 @@
         </header>
         <div class="about-grid">
           <div class="manifest">
-            <strong>色々やります</strong>
+            <strong>東京に住む大学生です、いろいろな面でものづくりにチャレンジしています。よろしくお願いします。</strong>
             <div class="social">
               <a class="btn social-icon" href="https://x.com/ThunFasky" target="_blank" rel="noopener noreferrer" aria-label="X">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3l-4.9-7.4L5.5 22H2.4l8.2-9.4L2.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20Z"/></svg>
@@ -1740,6 +1740,24 @@
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+        <div class="env-panel" aria-label="デスクトップ構成">
+          <div class="env-head">DESKTOP SETUP</div>
+          <div class="env-body">
+            <div class="env-video-slot">
+              <video data-loop-video autoplay loop muted playsinline preload="auto" poster="videos/desktop-setup-poster.jpg" aria-label="デスクトップ環境のループ動画">
+                <source src="videos/desktop-setup.mp4" type="video/mp4">
+              </video>
+            </div>
+            <dl class="spec-list">
+              <div class="spec-item"><dt>CPU</dt><dd>R9 9900X</dd></div>
+              <div class="spec-item"><dt>GPU</dt><dd>RX 7900 XT 20GB</dd></div>
+              <div class="spec-item"><dt>RAM</dt><dd>DDR5 64GB 5600MHz</dd></div>
+              <div class="spec-item"><dt>ROM</dt><dd>NVMe M.2 1TB + 2TB</dd></div>
+              <div class="spec-item"><dt>PSU</dt><dd>850W</dd></div>
+              <div class="spec-item"><dt>DISPLAY</dt><dd>WQHD 240Hz (MiniLED) / 60Hz / 60Hz</dd></div>
+            </dl>
           </div>
         </div>
       </section>
@@ -1768,11 +1786,8 @@
           </div>
         </header>
         <div class="game-grid">
-          <div class="game-poster-stack" data-xfade-stack aria-label="MEMARKRNのループジャケット">
-            <video class="game-poster is-active" poster="videos/MEMARKRN-cover-poster.jpg" muted playsinline preload="auto" aria-hidden="true">
-              <source src="videos/MEMARKRN-cover.mp4" type="video/mp4">
-            </video>
-            <video class="game-poster" poster="videos/MEMARKRN-cover-poster.jpg" muted playsinline preload="auto" aria-hidden="true">
+          <div class="game-poster-stack" aria-label="MEMARKRNのループジャケット">
+            <video class="game-poster" data-loop-video autoplay loop muted playsinline preload="auto" poster="videos/MEMARKRN-cover-poster.jpg" aria-hidden="true">
               <source src="videos/MEMARKRN-cover.mp4" type="video/mp4">
             </video>
           </div>
@@ -2335,67 +2350,23 @@
       drawMenu();
     })();
 
-    // ===== MEMARKRN デュアル動画クロスフェード =====
+    // ===== シームレスループ動画（prefers-reduced-motion 対応） =====
     (() => {
-      const stack = document.querySelector('[data-xfade-stack]');
-      if (!stack) return;
-      const vids = [...stack.querySelectorAll('video')];
+      const vids = [...document.querySelectorAll('video[data-loop-video]')];
+      if (!vids.length) return;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-      const FADE_SEC = 1.25;
-      let front = 0, fading = false, fadeStart = 0;
-
-      const resetFade = () => {
-        fading = false;
-        vids[0].classList.add('is-active');
-        vids[0].classList.remove('is-fading-in');
-        vids[0].style.opacity = '1';
-        vids[1].classList.remove('is-active', 'is-fading-in');
-        vids[1].style.opacity = '0';
-        front = 0;
-      };
-
-      const syncReduce = () => {
-        if (reduce.matches) {
-          vids.forEach(v => v.pause());
-          resetFade();
-        } else {
-          vids[front].play().catch(() => {});
-        }
-      };
-      syncReduce();
-      reduce.addEventListener('change', syncReduce);
-
-      const tick = (now) => {
-        if (!reduce.matches) {
-          const cur = vids[front];
-          const nxt = vids[1 - front];
-          const dur = cur.duration;
-          if (!fading && isFinite(dur) && dur > FADE_SEC + 0.5 && cur.currentTime >= dur - FADE_SEC) {
-            fading = true;
-            fadeStart = now;
-            try { nxt.currentTime = 0; } catch (err) {}
-            nxt.classList.add('is-fading-in');
-            nxt.style.opacity = '0';
-            nxt.play().catch(() => {});
+      const sync = () => {
+        vids.forEach(v => {
+          if (reduce.matches) {
+            v.removeAttribute('autoplay');
+            v.pause();
+          } else {
+            v.play().catch(() => {});
           }
-          if (fading) {
-            const p = Math.min(1, Math.max(0, (now - fadeStart) / (FADE_SEC * 1000)));
-            nxt.style.opacity = String(p * p * (3 - 2 * p));
-            if (p >= 1) {
-              cur.pause();
-              cur.classList.remove('is-active', 'is-fading-in');
-              cur.style.opacity = '0';
-              nxt.classList.remove('is-fading-in');
-              nxt.classList.add('is-active');
-              nxt.style.opacity = '1';
-              front = 1 - front;
-              fading = false;
-            }
-          }
-        }
-        requestAnimationFrame(tick);
+        });
       };
-      requestAnimationFrame(tick);
+      sync();
+      reduce.addEventListener('change', sync);
     })();
   </script>
 </body>
