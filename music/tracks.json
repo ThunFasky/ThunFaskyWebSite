@@ -1,0 +1,32 @@
+[
+    {
+        "src":  "music/Chitei.mp3",
+        "title":  "Chitei",
+        "art":  "music/memarkrn-cover.jpg"
+    },
+    {
+        "src":  "music/HomeArea.mp3",
+        "title":  "HomeArea",
+        "art":  "music/memarkrn-cover.jpg"
+    },
+    {
+        "src":  "music/Hoshizu.mp3",
+        "title":  "Hoshizu",
+        "art":  "music/memarkrn-cover.jpg"
+    },
+    {
+        "src":  "music/Kazami.mp3",
+        "title":  "Kazami",
+        "art":  "music/memarkrn-cover.jpg"
+    },
+    {
+        "src":  "music/Komorebi.mp3",
+        "title":  "Komorebi",
+        "art":  "music/memarkrn-cover.jpg"
+    },
+    {
+        "src":  "music/Stage 1-1.mp3",
+        "title":  "Stage 1-1",
+        "art":  "music/memarkrn-cover.jpg"
+    }
+]
